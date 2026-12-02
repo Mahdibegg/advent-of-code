@@ -40,7 +40,7 @@ void main(String[] args) throws Exception {
 
   ModePoints mp = new ModePoints(new ArrayList<>());
 
-  try(BufferedReader br = new BufferedReader(new FileReader("input.txt"))) {
+  try(BufferedReader br = new BufferedReader(new FileReader("input1.txt"))) {
     while(true) {
       String line = br.readLine();
       if (line == null) break;
