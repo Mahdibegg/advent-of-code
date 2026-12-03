@@ -29,6 +29,7 @@ static long simulationSolution(String input) throws IOException {
 /* SOLUTION 2 */
 
 static String tablePattern = "roygbv";
+static String longestPattern = "rvbgyo";
 
 /* Construct table mapping of distances from each waypoint to other. */
 static int[][] initTable(String pattern) {
@@ -62,13 +63,32 @@ static long transitionTableSolution(String input) throws IOException {
   return totalDist;
 }
 
+static long transitionTableSolutionPartTwo(String input) throws IOException {
+  long totalDist = 0;
+  Map<Character, Integer> occurrences = new HashMap<>();
+  for (char c: input.toCharArray()) {
+    if (!occurrences.containsKey(c)) {
+      occurrences.put(c, 1);
+      continue;
+    }
+    occurrences.compute(c, (_, v) -> v + 1);
+  }
+  StringBuilder newPath = new StringBuilder();
+  for (char c: longestPattern.toCharArray()) {
+    if (occurrences.containsKey(c))
+      newPath.repeat(c, occurrences.get(c));
+  }
+  return simulationSolution(newPath.toString());
+}
+
 void main(String args[]) throws IOException {
   BufferedReader br = new BufferedReader(new FileReader("input2.txt"));
 
   /* Solution 1 - Simulation: walk across until next waypoint. */
   String input;
   while ((input = br.readLine()) != null) {
-    System.out.println("Total distance walked (simulationSolution): " + simulationSolution(input));
-    System.out.println("Total distance walked (transitionTableSolution): " + transitionTableSolution(input));
+    // System.out.println("\nTotal distance walked (simulationSolution): " + simulationSolution(input));
+    // System.out.println("Total distance walked (transitionTableSolution): " + transitionTableSolution(input));
+    System.out.println("Total distance walked (modded tTs): " + transitionTableSolutionPartTwo(input));
   }
 }
