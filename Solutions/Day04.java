@@ -37,6 +37,8 @@ void main() throws IOException {
   Decoder decoder = new Decoder();
 
   long sumOfMinKeys = lines.stream().mapToLong(decoder::minKey).sum();
+  long singularMinKey = decoder.minKey(String.join("", lines));
 
   System.out.println("Total minimum length keys: " + sumOfMinKeys);
+  System.out.println("Singular minimum key: " + singularMinKey);
 }
