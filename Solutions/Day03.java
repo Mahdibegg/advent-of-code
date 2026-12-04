@@ -22,18 +22,21 @@ char[][] renderMap() throws IOException {
   return lines.stream().map(String::toCharArray).toArray(char[][]::new);
 }
 
+boolean isNormalSquare(Point currPoint, Point offsetPoint, Grid grid) {
+  return (grid.isTree(offsetPoint.x, currPoint.y) &&
+          grid.isTree(currPoint.x, offsetPoint.y) &&
+          grid.isTree(offsetPoint.x, offsetPoint.y));
+}
+
 int hasSquares(Point currPoint, Grid grid) {
   int perPointSquares = 0;
   assert grid.isTree(currPoint.x, currPoint.y);
 
   for (int dist = 1; dist < grid.size.x - currPoint.x; dist++) {
-    int xOffset = currPoint.x + dist;
-    int yOffset = currPoint.y + dist;
-    if (yOffset >= grid.size.y)
+    Point offsetPoint = new Point(currPoint.x + dist, currPoint.y + dist);
+    if (offsetPoint.y >= grid.size.y)
       break;
-    if (grid.isTree(xOffset, currPoint.y) &&
-        grid.isTree(currPoint.x, yOffset) &&
-        grid.isTree(xOffset, yOffset)) {
+    if (isNormalSquare(currPoint, offsetPoint, grid)) {
       perPointSquares++;
     }
   }
