@@ -4,11 +4,13 @@ static char treeIdentifier = '#';
 /* Consider all squares except from the very last row and very last column. */
 static int noTreesOffset = 1;
 
-record Point(int x, int y) {};
+record Point(int x, int y) {
+  Point rotate90() { return new Point(-y, x); }
+  Point add(Point vector) { return new Point (x + vector.x, y + vector.y); }
+};
 record Grid(char[][] grid, Point size) {
-  boolean isTree(int x, int y) {
-    return grid[x][y] == treeIdentifier;
-  }
+  boolean isTree(int x, int y) { return grid[y][x] == treeIdentifier; }
+  boolean isTree(Point p) { return isTree(p.x, p.y); }
   boolean isSquareGrid() {
     return size.x == size.y;
   }
@@ -22,24 +24,27 @@ char[][] renderMap() throws IOException {
   return lines.stream().map(String::toCharArray).toArray(char[][]::new);
 }
 
-boolean isNormalSquare(Point currPoint, Point offsetPoint, Grid grid) {
-  return (grid.isTree(offsetPoint.x, currPoint.y) &&
-          grid.isTree(currPoint.x, offsetPoint.y) &&
-          grid.isTree(offsetPoint.x, offsetPoint.y));
+boolean isSquare(Point currPoint, Point vector, Grid grid) {
+  return (grid.isTree(currPoint.add(vector)) &&
+          grid.isTree(currPoint.add(vector.rotate90())) &&
+          grid.isTree(currPoint.add(vector.rotate90()).add(vector)));
 }
 
 int hasSquares(Point currPoint, Grid grid) {
   int perPointSquares = 0;
   assert grid.isTree(currPoint.x, currPoint.y);
 
-  for (int dist = 1; dist < grid.size.x - currPoint.x; dist++) {
-    Point offsetPoint = new Point(currPoint.x + dist, currPoint.y + dist);
-    if (offsetPoint.y >= grid.size.y)
-      break;
-    if (isNormalSquare(currPoint, offsetPoint, grid)) {
-      perPointSquares++;
+  int x = currPoint.x, y = currPoint.y;
+  int W = grid.size.x, H = grid.size.y;
+
+  for (int a = 1; a < W - x && a < H - y; a++) {
+    for (int b = 0; b <= x && a + b < H - y; b++) {
+      if (isSquare(currPoint, new Point(a, b), grid)) {
+        perPointSquares++;
+      }
     }
   }
+
   return perPointSquares;
 }
 
