@@ -1,82 +1,105 @@
-import java.sql.Array;
+import java.io.*;
+import java.util.*;
 
-HashMap<Integer, Set<Integer>> getMap() throws IOException {
-  HashMap<Integer, Set<Integer>> graph = new HashMap<>();
-  BufferedReader br = new BufferedReader(new FileReader("input6.txt"));
-  String line;
-  while ((line = br.readLine()) != null) {
-    if (line.isBlank()) continue;
+record Point(int x, int y) {}
 
-    String[] nodes = line.split("[,-]+\\s*");
-    assert (nodes[0] != null);
-    int src = Integer.parseInt(nodes[0]);
-    for (int i = 1; i < nodes.length; i++) {
-      int edge = Integer.parseInt(nodes[i]);
-      graph.computeIfAbsent(src, k -> new HashSet<>()).add(edge);
-      graph.computeIfAbsent(edge, k -> new HashSet<>()).add(src);
+Map<Integer, Set<Integer>> getMap() throws IOException {
+  Map<Integer, Set<Integer>> graph = new HashMap<>();
+  try (BufferedReader br = new BufferedReader(new FileReader("input6.txt"))) {
+    String line;
+    while ((line = br.readLine()) != null) {
+      if (line.isBlank()) continue;
+      String[] nodes = line.split("[,-]+\\s*");
+      int src = Integer.parseInt(nodes[0]);
+      for (int i = 1; i < nodes.length; i++) {
+        int edge = Integer.parseInt(nodes[i]);
+        graph.computeIfAbsent(src, k -> new HashSet<>()).add(edge);
+        graph.computeIfAbsent(edge, k -> new HashSet<>()).add(src);
+      }
     }
   }
   return graph;
 }
 
-int bfs(HashMap<Integer, Set<Integer>> graph, int start, int target) {
-  if (start == target) return 0;
-
+Map<Integer, Integer> bfsAll(Map<Integer, Set<Integer>> graph, int start) {
   Map<Integer, Integer> dist = new HashMap<>();
   Queue<Integer> queue = new ArrayDeque<>();
-
   dist.put(start, 0);
   queue.offer(start);
 
   while (!queue.isEmpty()) {
     int node = queue.poll();
-    int currentDist = dist.get(node);
+    int d = dist.get(node);
+    for (int next : graph.get(node)) {
+      if (dist.putIfAbsent(next, d + 1) == null) {
+        queue.offer(next);
+      }
+    }
+  }
+  return dist;
+}
 
-    for (int edge : graph.get(node)) {
-      if (!dist.containsKey(edge)) {
-        if (edge == target) {
-          return currentDist + 1;
+void main() throws IOException {
+  Map<Integer, Set<Integer>> graph = getMap();
+  int n = (int) Math.sqrt(graph.size());
+
+  List<Integer> corners = graph.keySet().stream()
+      .filter(k -> graph.get(k).size() == 2)
+      .toList();
+
+  List<Map<Integer, Integer>> cornerDists = corners.stream()
+      .map(c -> bfsAll(graph, c))
+      .toList();
+  Map<Integer, Integer> d1 = bfsAll(graph, 1);
+  Map<Integer, Integer> d2 = bfsAll(graph, 2);
+  Map<Integer, Integer> d3 = bfsAll(graph, 3);
+
+  int center = graph.keySet().stream()
+      .filter(id -> cornerDists.stream().map(m -> m.get(id)).distinct().count() == 1)
+      .findFirst()
+      .orElseThrow();
+  System.out.println("Part 1: " + center);
+
+  int minX = 0, minY = 0, topLeftCorner = -1;
+  for (int x = 47 - n; x <= 47; x++) {
+    for (int y = 30 - n; y <= 30; y++) {
+      Point[] box = {
+          new Point(x, y),
+          new Point(x + n - 1, y),
+          new Point(x, y + n - 1),
+          new Point(x + n - 1, y + n - 1)
+      };
+
+      Set<Point> matched = new HashSet<>();
+      int tlCandidate = -1;
+      for (int cId : corners) {
+        for (Point p : box) {
+          if (Math.abs(p.x() - 47) + Math.abs(p.y() - 30) == d1.get(cId)
+              && Math.abs(p.x() - 29) + Math.abs(p.y() - 59) == d2.get(cId)
+              && Math.abs(p.x() - 56) + Math.abs(p.y() - 35) == d3.get(cId)) {
+            matched.add(p);
+            if (p.x() == x && p.y() == y) tlCandidate = cId;
+            break;
+          }
         }
-        dist.put(edge, currentDist + 1);
-        queue.offer(edge);
+      }
+      if (matched.size() == 4 && tlCandidate != -1) {
+        minX = x;
+        minY = y;
+        topLeftCorner = tlCandidate;
       }
     }
   }
 
-  return -1;
-}
-
-boolean bfsAllFourCornersHasEqualDist(
-    HashMap<Integer, Set<Integer>> graph,
-    ArrayList<Integer> corners,
-    int target
-) {
-  int[] results = new int[4];
-  for (int i = 0; i < 4; i++) {
-    results[i] = bfs(graph, corners.get(i), target);
-  }
-  return Arrays.stream(results).distinct().count() == 1;
-}
-
-void main() throws IOException {
-  HashMap<Integer, Set<Integer>> graph = getMap();
-
-  ArrayList<Integer> corners = graph
-      .keySet()
-      .stream()
-      .filter(key -> graph.get(key).size() == 2)
-      .collect(Collectors.toCollection(ArrayList::new));
-
-  assert (corners.size() == 4);
-
-  for (Integer key : graph.keySet()) {
-    if (bfsAllFourCornersHasEqualDist(
-        graph,
-        corners,
-        key
-    )) {
-      System.out.println("ID at center of grid: " + key);
-      return;
+  Map<Integer, Integer> dTopLeft = bfsAll(graph, topLeftCorner);
+  for (int x = minX; x <= minX + n - 1; x++) {
+    for (int y = minY; y <= minY + n - 1; y++) {
+      if (Math.abs(x - 47) + Math.abs(y - 30) == d1.get(2026)
+          && Math.abs(x - 29) + Math.abs(y - 59) == d2.get(2026)
+          && Math.abs(x - 56) + Math.abs(y - 35) == d3.get(2026)
+          && Math.abs(x - minX) + Math.abs(y - minY) == dTopLeft.get(2026)) {
+        System.out.println("Part 2: " + x + "," + y);
+      }
     }
   }
 }
