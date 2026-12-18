@@ -4,12 +4,16 @@ import (
 	"bufio"
 	"fmt"
 	"log"
+	"math"
 	"os"
 	"strconv"
 	"strings"
 )
 
-const path = "input8.txt"
+const (
+	path   = "input8.txt"
+	offset = 100_000_000_000_000
+)
 
 type Input struct {
 	Seed   string
@@ -66,9 +70,39 @@ func extendSeed(seed string, minLen int) string {
 	return string(buf)
 }
 
-func (in Input) Key() string {
+func (in Input) keyBruteForce() string {
 	extended := extendSeed(in.Seed, in.Start+in.Length)
 	return extended[in.Start-1 : in.Start+in.Length-1]
+}
+
+func triangle(n int) int { return n * (n + 1) / 2 }
+
+func (in Input) charAt(p int) byte {
+	l0 := len(in.Seed)
+	for p >= l0 {
+		q := p - l0
+
+		m := int((math.Sqrt(float64(8*q+1)) - 1) / 2)
+		for triangle(m) > q {
+			m--
+		}
+		for triangle(m+1) <= q {
+			m++
+		}
+
+		n := m + 1
+		k := q - triangle(m)
+		p = 2*n - 2 - k
+	}
+	return in.Seed[p]
+}
+
+func (in Input) Key(extra int) string {
+	buf := make([]byte, in.Length)
+	for i := range buf {
+		buf[i] = in.charAt(in.Start + extra - 1 + i)
+	}
+	return string(buf)
 }
 
 func main() {
@@ -76,5 +110,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("reading %s: %v", path, err)
 	}
-	fmt.Printf("Key - %q\n", input.Key())
+
+	fmt.Printf("Part 1: %q\n", input.Key(0))
+	fmt.Printf("Part 2: %q\n", input.Key(offset))
 }
