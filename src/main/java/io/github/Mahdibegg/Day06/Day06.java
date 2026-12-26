@@ -1,9 +1,12 @@
+package io.github.Mahdibegg.Day06;
+
 import java.io.*;
 import java.util.*;
 
+public class Day06 {
 record Point(int x, int y) {}
 
-Map<Integer, Set<Integer>> getMap() throws IOException {
+static Map<Integer, Set<Integer>> getMap() throws IOException {
   Map<Integer, Set<Integer>> graph = new HashMap<>();
   try (BufferedReader br = new BufferedReader(new FileReader("input6.txt"))) {
     String line;
@@ -21,7 +24,7 @@ Map<Integer, Set<Integer>> getMap() throws IOException {
   return graph;
 }
 
-Map<Integer, Integer> bfsAll(Map<Integer, Set<Integer>> graph, int start) {
+static Map<Integer, Integer> bfsAll(Map<Integer, Set<Integer>> graph, int start) {
   Map<Integer, Integer> dist = new HashMap<>();
   Queue<Integer> queue = new ArrayDeque<>();
   dist.put(start, 0);
@@ -39,7 +42,7 @@ Map<Integer, Integer> bfsAll(Map<Integer, Set<Integer>> graph, int start) {
   return dist;
 }
 
-void main() throws IOException {
+public static void main(String[] args) throws IOException {
   Map<Integer, Set<Integer>> graph = getMap();
   int n = (int) Math.sqrt(graph.size());
 
@@ -102,4 +105,5 @@ void main() throws IOException {
       }
     }
   }
+}
 }

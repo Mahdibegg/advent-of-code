@@ -1,3 +1,11 @@
+package io.github.Mahdibegg.Day05;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.*;
+
+public class Day05 {
 static int MIN_NUM = 0;
 static int MAX_NUM = 10000;
 
@@ -12,7 +20,7 @@ static String[] getCmds() throws IOException {
   return cmds;
 }
 
-class Operations {
+static class Operations {
   private List<Operation> initOpMap(String[] cmds) {
     List<Operation> OpMap = new ArrayList<>();
     for (String cmd : cmds) { OpMap.add(parseOperation(cmd)); }
@@ -77,7 +85,7 @@ class Operations {
   }
 }
 
-void main() throws IOException {
+public static void main(String[] args) throws IOException {
   String[] cmds = getCmds();
   List<Operation> opList = new Operations().initOpMap(cmds);
   Queue<Long> queue = new ArrayDeque<>();
@@ -96,4 +104,5 @@ void main() throws IOException {
   }
 
   System.out.println(visited.stream().mapToLong(Long::longValue).sum());
+}
 }

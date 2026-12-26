@@ -1,4 +1,11 @@
+package io.github.Mahdibegg.Day03;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+
+public class Day03 {
 
 static char treeIdentifier = '#';
 /* Consider all squares except from the very last row and very last column. */
@@ -16,21 +23,19 @@ record Grid(char[][] grid, Point size) {
   }
 };
 
-char[][] renderMap() throws IOException {
-  BufferedReader br = new BufferedReader(new FileReader("input3.txt"));
-  List<String> lines = br.readAllLines();
-  br.close();
+static char[][] renderMap() throws IOException {
+  List<String> lines = Files.readAllLines(Path.of("input3.txt"));
 
   return lines.stream().map(String::toCharArray).toArray(char[][]::new);
 }
 
-boolean isSquare(Point currPoint, Point vector, Grid grid) {
+static boolean isSquare(Point currPoint, Point vector, Grid grid) {
   return (grid.isTree(currPoint.add(vector)) &&
           grid.isTree(currPoint.add(vector.rotate90())) &&
           grid.isTree(currPoint.add(vector.rotate90()).add(vector)));
 }
 
-int hasSquares(Point currPoint, Grid grid) {
+static int hasSquares(Point currPoint, Grid grid) {
   int perPointSquares = 0;
   assert grid.isTree(currPoint.x, currPoint.y);
 
@@ -48,7 +53,7 @@ int hasSquares(Point currPoint, Grid grid) {
   return perPointSquares;
 }
 
-int findSquares(Grid grid) {
+static int findSquares(Grid grid) {
   int totalSquares = 0;
   for (int y = 0; y < grid.size.y - noTreesOffset; y++) {
     for (int x = 0; x < grid.size.x - noTreesOffset; x++) {
@@ -60,7 +65,7 @@ int findSquares(Grid grid) {
   return totalSquares;
 }
 
-void main(String[] args) throws IOException {
+public static void main(String[] args) throws IOException {
   char[][] map = renderMap();
   if (map.length == 0) {
     System.out.println("Input size 0");
@@ -74,4 +79,5 @@ void main(String[] args) throws IOException {
   }
 
   System.out.println("Total squares: " + findSquares(grid));
+}
 }

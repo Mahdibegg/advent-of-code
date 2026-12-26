@@ -1,3 +1,11 @@
+package io.github.Mahdibegg.Day04;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+public class Day04 {
 static char UNKNOWN = '?';
 
 static class Decoder {
@@ -29,10 +37,8 @@ static class Decoder {
   }
 }
 
-void main() throws IOException {
-  BufferedReader br = new BufferedReader(new FileReader("input4.txt"));
-  List<String> lines = br.readAllLines();
-  br.close();
+public static void main(String[] args) throws IOException {
+  List<String> lines = Files.readAllLines(Path.of("input4.txt"));
 
   Decoder decoder = new Decoder();
 
@@ -41,4 +47,5 @@ void main() throws IOException {
 
   System.out.println("Total minimum length keys: " + sumOfMinKeys);
   System.out.println("Singular minimum key: " + singularMinKey);
+}
 }

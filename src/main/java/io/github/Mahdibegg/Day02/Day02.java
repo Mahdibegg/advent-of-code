@@ -1,4 +1,12 @@
+package io.github.Mahdibegg.Day02;
+
 import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+public class Day02 {
 
 /* SOLUTION 2 */
 
@@ -71,7 +79,7 @@ static long transitionTableSolutionPartTwo(String input) throws IOException {
       occurrences.put(c, 1);
       continue;
     }
-    occurrences.compute(c, (_, v) -> v + 1);
+    occurrences.compute(c, (key, value) -> value + 1);
   }
   StringBuilder newPath = new StringBuilder();
   for (char c: longestPattern.toCharArray()) {
@@ -81,7 +89,7 @@ static long transitionTableSolutionPartTwo(String input) throws IOException {
   return simulationSolution(newPath.toString());
 }
 
-void main(String args[]) throws IOException {
+public static void main(String args[]) throws IOException {
   BufferedReader br = new BufferedReader(new FileReader("input2.txt"));
 
   /* Solution 1 - Simulation: walk across until next waypoint. */
@@ -91,4 +99,5 @@ void main(String args[]) throws IOException {
     // System.out.println("Total distance walked (transitionTableSolution): " + transitionTableSolution(input));
     System.out.println("Total distance walked (modded tTs): " + transitionTableSolutionPartTwo(input));
   }
+}
 }

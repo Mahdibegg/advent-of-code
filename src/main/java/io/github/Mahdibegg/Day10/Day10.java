@@ -1,11 +1,13 @@
+package io.github.Mahdibegg.Day10;
+
 import java.io.*;
 import java.util.*;
 
-public class Main {
+public class Day10 {
   static final int INF = 1_000_000_000;
 
   public static void main(String[] args) throws IOException {
-    String file = args.length > 0 ? args[0] : "input10.txt";
+    String file = "src/main/resources/input10.txt";
 
     List<List<String>> regions = new ArrayList<>();
     List<String> cur = new ArrayList<>();
